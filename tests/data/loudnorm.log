@@ -1,0 +1,50 @@
+[info] Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'talk.mov':
+[info]   Metadata:
+[info]     major_brand     : qt  
+[info]     minor_version   : 512
+[info]     compatible_brands: qt  
+[info]     encoder         : Lavf63.1.102
+[info]   Duration: 00:00:20.00, start: 0.000000, bitrate: 901 kb/s
+[info]   Stream group #0:0[0x3]: Track Reference:
+[info]     Stream #0:0[0x1]: Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 640x360 [SAR 1:1 DAR 16:9], 702 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+[info]       Metadata:
+[info]         handler_name    : VideoHandler
+[info]         vendor_id       : FFMP
+[info]         encoder         : Lavc63.1.102 libx264
+[info]         timecode        : 10:00:00:00
+[info]     Stream #0:2[0x3](eng): Data: none (tmcd / 0x64636D74), 0 kb/s
+[info]       Metadata:
+[info]         handler_name    : TimeCodeHandler
+[info]         timecode        : 10:00:00:00
+[info]   Stream #0:1[0x2]: Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s (default)
+[info]     Metadata:
+[info]       handler_name    : SoundHandler
+[info]       vendor_id       : [0][0][0][0]
+[info] Stream mapping:
+[info]   Stream #0:1 -> #0:0 (aac (native) -> pcm_s16le (native))
+[info] Output #0, null, to 'pipe:':
+[info]   Metadata:
+[info]     major_brand     : qt  
+[info]     minor_version   : 512
+[info]     compatible_brands: qt  
+[info]     encoder         : Lavf63.1.102
+[info]   Stream #0:0: Audio: pcm_s16le, 192000 Hz, stereo, s16, 6144 kb/s (default)
+[info]     Metadata:
+[info]       encoder         : Lavc63.1.102 pcm_s16le
+[info]       handler_name    : SoundHandler
+[info]       vendor_id       : [0][0][0][0]
+[Parsed_loudnorm_0 @ 0000023eca307200] [info] 
+{
+	"input_i" : "-24.83",
+	"input_tp" : "-20.56",
+	"input_lra" : "3.00",
+	"input_thresh" : "-36.06",
+	"output_i" : "-13.93",
+	"output_tp" : "-8.91",
+	"output_lra" : "3.10",
+	"output_thresh" : "-25.17",
+	"normalization_type" : "dynamic",
+	"target_offset" : "-0.07"
+}
+[out#0/null @ 0000023ec8301040] [info] video:0KiB audio:15000KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[info] size=N/A time=00:00:20.00 bitrate=N/A speed=70.4x elapsed=0:00:00.28    
