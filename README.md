@@ -251,7 +251,7 @@ ffmpeg -hide_banner -i talk.mov -map '0:v?' -map 0:a:0 -map '0:s?' -c copy -filt
 
 ## How it works
 
-**Cutting.** FFmpeg's `silencedetect` finds the pauses. Kept parts are widened by the padding, merged where they touch, and rounded to whole frames. The render uses a single `select` filter for the picture and one `aselect` for each audio track, passed to FFmpeg as a file, because a filter per cut gets slow and too long for a Windows command line. A test clip with 600 cuts came out with exactly the planned 23,375 frames, and the offset between picture and sound changed by about a millisecond at most. Three hours of audio with 5,400 cuts took less than 20 seconds. Audio is placed by its timestamps, so a dropout or a sound card whose clock runs a little off doesn't shift it against the picture.
+**Cutting.** FFmpeg's `silencedetect` finds the pauses. Kept parts are widened by the padding, merged where they touch, and rounded to whole frames. The render uses a single `select` filter for the picture and a short chain of filters for each audio track, passed to FFmpeg as a file, because a filter per cut gets slow and too long for a Windows command line. A test clip with 600 cuts came out with exactly the planned 23,375 frames, and the offset between picture and sound changed by about a millisecond at most. Three hours of audio with 5,400 cuts took about 20 seconds. Audio is placed by its timestamps, so a dropout or a sound card whose clock runs a little off doesn't shift it against the picture.
 
 **Timecode.** Rates like 30000/1001 stay fractions. Every cut is rounded once to its nearest frame, at most half a frame away, and the timeline positions are added up in whole frames, so the rounding can't pile up over many cuts.
 
@@ -259,7 +259,7 @@ ffmpeg -hide_banner -i talk.mov -map '0:v?' -map 0:a:0 -map '0:s?' -c copy -filt
 
 ## What has been checked, and what hasn't
 
-- Developed and tested with FFmpeg 9.0.2 on Windows 11 and Python 3.14. The part of the test suite that needs no FFmpeg also ran on Ubuntu 26.04.
+- Developed and tested with FFmpeg 9.0.2 on Windows 11 and Python 3.14. The whole test suite also passes with FFmpeg 8.0.1, the version in Ubuntu 26.04.
 - All clips in these tests are generated: test patterns and tones, some with the oddities of real files (variable frame rate, trimmed without encoding, fragmented MP4, a drifting audio clock, 10-bit HDR). **Files from real cameras haven't been tried yet.**
 - At all nine frame rates, a clip whose picture carries its frame number was cut and read back: every planned frame was there and no other. The drop-frame numbering was compared with the SMPTE rule for every frame of a day.
 - Older FFmpeg versions are not confirmed. The option for filter files was renamed in 7.0 and cutflow picks the matching one.

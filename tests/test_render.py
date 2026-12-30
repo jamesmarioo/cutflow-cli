@@ -66,6 +66,13 @@ def test_the_graph_does_not_grow_a_filter_per_cut() -> None:
     assert render_graph(plan).count("[") == 4  # one input and one output for picture and sound
 
 
+def test_the_sound_is_cut_without_aselect() -> None:
+    """In FFmpeg 8.0.1 that filter ignores its expression, and the sound kept its full length."""
+    graph = render_graph(make_plan(make_media(), span(2, 3)))
+    assert "aselect" not in graph
+    assert "between(N/48," in graph and "atrim=start_pts=0" in graph
+
+
 @pytest.mark.parametrize(
     ("libavutil", "option"),
     [

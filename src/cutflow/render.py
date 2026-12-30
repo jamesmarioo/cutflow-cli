@@ -41,6 +41,9 @@ def render_graph(plan: CutPlan) -> str:
 
     A `trim` per cut and a `concat` would be the usual way. FFmpeg looks at every filter of a
     graph at every step though, so that three hours with 5400 cuts take many minutes.
+
+    `aselect` is the obvious filter for the audio, but in FFmpeg 8.0.1 it lets everything pass. So
+    each block to drop gets a time before zero, where `atrim` removes it.
     """
     chains = []
     if plan.media.video:
@@ -54,7 +57,8 @@ def render_graph(plan: CutPlan) -> str:
         blocks = block_spans(plan.kept, Fraction(audio.sample_rate, size))
         chains.append(
             f"[0:a:{audio.index}]{ffmpeg.AUDIO_BY_TIMESTAMP},asetnsamples=n={size}:p=0,"
-            f"aselect='{keep_expression(blocks)}',asetpts=N/SR/TB,asetnsamples=n=1024:p=0"
+            f"asetpts='if({keep_expression(blocks, f'N/{size}')},PTS,-S)',atrim=start_pts=0,"
+            f"asetpts=N/SR/TB,asetnsamples=n=1024:p=0"
             f"[audio{track}]"
         )
     return ";\n".join(chains)
@@ -66,13 +70,14 @@ def even_size(video: Video) -> str:
     return ",crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0" if odd else ""
 
 
-def keep_expression(spans: Sequence[FrameSpan]) -> str:
-    """A binary search over the frame number `n`, so that thousands of cuts stay cheap."""
+def keep_expression(spans: Sequence[FrameSpan], number: str = "n") -> str:
+    """A binary search over the frame number, so that thousands of cuts stay cheap."""
     if len(spans) == 1:
-        return f"between(n,{spans[0].start},{spans[0].end - 1})"
+        return f"between({number},{spans[0].start},{spans[0].end - 1})"
     middle = len(spans) // 2
-    left, right = keep_expression(spans[:middle]), keep_expression(spans[middle:])
-    return f"if(lt(n,{spans[middle].start}),{left},{right})"
+    left = keep_expression(spans[:middle], number)
+    right = keep_expression(spans[middle:], number)
+    return f"if(lt({number},{spans[middle].start}),{left},{right})"
 
 
 def block_spans(kept: Sequence[Span], per_second: Fraction) -> list[FrameSpan]:
